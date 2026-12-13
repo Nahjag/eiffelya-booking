@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6izcTBbAea1tema5Ucc/8zbXHXX5ArdC/TuLXlhY/yw='; style-src 'sha256-/M0+U5a9lh96UtG3oycMM63nGVGL2yUrnLNbq64qfjk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6izcTBbAea1tema5Ucc/8zbXHXX5ArdC/TuLXlhY/yw='; style-src 'sha256-gBkJ/NlC19HvNhH+7BMnHP5uIaY1U9hiiA9xic6jzkc='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a2730">
 <meta name="description" content="احجز طاولتك في مطعم إيفيليا بحلب: تجوّل في المطعم واختر مكانك بنفسك، واستلم تذكرة برمز QR.">
@@ -50,18 +50,33 @@ a{color:var(--brass)}
 .link{background:none;border:0;padding:6px 4px;color:var(--brass);font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 
 /* الشريط العلوي */
-.bar{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px clamp(16px,4vw,44px);transition:background-color .45s,box-shadow .45s,padding .45s var(--ease)}
+.bar{position:fixed;inset:0 0 auto;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(clamp(16px,4vw,44px),env(safe-area-inset-right)) 16px max(clamp(16px,4vw,44px),env(safe-area-inset-left));white-space:nowrap;transition:background-color .45s,box-shadow .45s,padding .45s var(--ease)}
 .bar::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(270deg,var(--brass),rgba(207,168,102,.2));transform-origin:right;transform:scaleX(var(--sp,0));opacity:0;transition:opacity .45s}
 .bar.solid::after{opacity:1}
 .bar.solid{background:rgba(9,35,43,.8);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 1px 0 var(--line);padding-block:8px}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--brass)}
 .brand img{width:40px;height:auto}
 .brand span{font-size:1.75rem;line-height:1}
-.bar nav{display:flex;align-items:center;gap:6px}
-.bar-link{color:var(--linen);text-decoration:none;padding:8px 12px;border-radius:999px;font-size:.92rem}
+.bar nav{display:flex;align-items:center;gap:6px;flex:none}
+.bar-link{display:inline-flex;align-items:center;gap:7px;min-height:40px;color:var(--linen);text-decoration:none;padding:0 14px;border-radius:999px;font-size:.92rem;line-height:1}
+.bar-link .i{width:17px;height:17px;color:var(--brass)}
 .bar-link:hover{background:rgba(255,255,255,.06)}
-.bar .btn{opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .4s,transform .4s var(--ease),box-shadow .35s}
-.bar.solid .btn{opacity:1;transform:none;pointer-events:auto}
+.bar .btn{max-width:0;padding-inline:0;border-width:0;overflow:hidden;opacity:0;transform:translateY(-8px);pointer-events:none;transition:max-width .5s var(--ease),padding .5s var(--ease),opacity .4s,transform .4s var(--ease),box-shadow .35s}
+.bar.solid .btn{max-width:220px;padding-inline:16px;border-width:1px;opacity:1;transform:none;pointer-events:auto}
+@media (max-width:959px){
+  .bar,.bar.solid{height:56px;padding-block:8px}
+  .bar.solid .bar-link{background:rgba(255,255,255,.06)}
+}
+@media (max-width:420px){
+  .brand{gap:8px}
+  .brand img{width:34px}
+  .brand span{font-size:1.5rem}
+  .bar-link{width:40px;padding:0;justify-content:center;background:rgba(255,255,255,.06)}
+  .bar-link span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .bar-link .i{width:18px;height:18px}
+  .bar .btn.sm{font-size:.86rem}
+  .bar.solid .btn{padding-inline:14px}
+}
 
 /* الواجهة: باب على شكل قوس، يكبر مع التمرير حتى تدخل المطعم */
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -766,7 +781,7 @@ form{gap:10px}
     <span class="display">إيفيليا</span>
   </a>
   <nav aria-label="روابط سريعة">
-    <a class="bar-link" id="call">اتصل بنا</a>
+    <a class="bar-link" id="call" aria-label="اتصل بنا"><svg class="i" aria-hidden="true"><use href="#i-phone"/></svg><span>اتصل بنا</span></a>
     <a class="btn gold sm" href="#studio">احجز طاولتك</a>
   </nav>
 </header>
