@@ -260,31 +260,63 @@ const spot = (f) => (f.outdoor ? { x: -440, y: 0 } : { x: 0, y: -f.level * 620 }
 const world = building.parentElement;
 let camFloor = null;
 
-function camera() {
-  hideTip();
+// الكاميرا: cam.k تكبير فوق ملاءمة المساحة للمسرح، وcx/cy نقطة النظر بإحداثيات المخطط
+const cam = { k: 1, cx: 180, cy: 260 };
+const K_MAX = 4;
+let fit = { s: 1, W: 0, h: 0, off: 0 };
+
+function measureFit() {
   const W = stage.clientWidth;
   const H = stage.clientHeight;
-  if (!W || !H) return;
+  if (!W || !H) return false;
+  const big = wide.matches;
+  const top = big ? 132 : 48;
+  const bottom = big ? 64 : 28;
+  const h = Math.max(120, H - top - bottom);
+  fit = { s: Math.min((W - 28) / 360, h / 520), W, h, off: (top - bottom) / 2 };
+  return true;
+}
+
+function applyCam() {
+  cam.k = Math.min(K_MAX, Math.max(1, cam.k));
+  const S = fit.s * cam.k;
+  const lim = (v, half, size) => (half * 2 >= size ? size / 2 : Math.min(size - half, Math.max(half, v)));
+  cam.cx = lim(cam.cx, (fit.W - 28) / (2 * S), 360);
+  cam.cy = lim(cam.cy, fit.h / (2 * S), 520);
+  building.style.transform = `translate(0px, ${fit.off}px) scale(${S.toFixed(4)}) translate(${(180 - cam.cx).toFixed(1)}px, ${(260 - cam.cy).toFixed(1)}px)`;
+  building.style.setProperty('--s', S.toFixed(3));
+  $('zoomIn').disabled = cam.k >= K_MAX - 0.01;
+  $('zoomOut').disabled = cam.k <= 1.01;
+}
+
+// العرض الأول لكل مساحة: مكبّر حول الطاولات المتاحة حتى تكون كبيرة وواضحة
+function resetCam() {
+  cam.k = 1; cam.cx = 180; cam.cy = 260;
+  if (!measureFit()) return;
+  cam.k = Math.min(wide.matches ? 1.3 : 2.6, Math.max(1, (fit.W - 24) / 360 / fit.s));
+  const f = floorOf(state.floor);
+  const free = known() ? f.tables.filter((t) => status(t) === 'free') : [];
+  const pts = free.length ? free : f.tables;
+  cam.cx = pts.reduce((n, t) => n + t.x, 0) / pts.length;
+  cam.cy = pts.reduce((n, t) => n + t.y, 0) / pts.length;
+}
+
+function focusTable(t) {
+  if (!t || !measureFit()) return;
+  cam.k = Math.max(cam.k, wide.matches ? 1.7 : 2.6);
+  cam.cx = t.x;
+  cam.cy = t.y;
+}
+
+function camera() {
+  hideTip();
+  if (!measureFit()) return;
   // تبتعد الكاميرا قليلاً أثناء الانتقال ثم تعود، كأنك تنتقل بالمصعد
   if (camFloor && camFloor !== state.floor) {
     play(world, [{ transform: 'scale(1)' }, { transform: 'scale(.88)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 1100, easing: 'cubic-bezier(.45,0,.2,1)' });
   }
   camFloor = state.floor;
-  const big = wide.matches;
-  const top = big ? 150 : 54;
-  const bottom = big ? 72 : 34;
-  const h = Math.max(120, H - top - bottom);
-  let s = Math.min((W - 28) / 360, h / 520);
-  let x = 0;
-  let y = 0;
-  const t = tables.get(state.table);
-  if (state.view === 'focus' && t && t.floor.id === state.floor) {
-    s *= big ? 1.45 : 1.6;
-    x = 180 - t.x;
-    y = 260 - t.y;
-  }
-  building.style.transform = `translate(0px, ${(top - bottom) / 2}px) scale(${s}) translate(${x}px, ${y}px)`;
-  building.style.setProperty('--s', s.toFixed(3));
+  applyCam();
   const a = spot(floorOf(state.floor));
   plates.forEach((p) => {
     const f = floorOf(p.dataset.floor);
@@ -294,6 +326,94 @@ function camera() {
     p.classList.toggle('away', f.id !== state.floor);
   });
 }
+
+// تكبير حول نقطة على الشاشة: النقطة التي تحت المؤشر تبقى مكانها
+function zoomAt(x, y, k) {
+  if (!measureFit()) return;
+  const r = stage.getBoundingClientRect();
+  const dx = x - (r.left + fit.W / 2);
+  const dy = y - (r.top + stage.clientHeight / 2 + fit.off);
+  const S = fit.s * cam.k;
+  const px = cam.cx + dx / S;
+  const py = cam.cy + dy / S;
+  cam.k = Math.min(K_MAX, Math.max(1, k));
+  const S2 = fit.s * cam.k;
+  cam.cx = px - dx / S2;
+  cam.cy = py - dy / S2;
+  applyCam();
+}
+let liveTimer;
+function live(cls, ms) {
+  stage.classList.add(cls);
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => stage.classList.remove(cls), ms);
+}
+const mapOn = () => state.step > 1;
+const stageCenter = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2 + fit.off]; };
+
+$('zoom').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  live('quick', 500);
+  if (b.id === 'zoomFit') { resetCam(); applyCam(); return; }
+  zoomAt(...stageCenter(), cam.k * (b.id === 'zoomIn' ? 1.5 : 1 / 1.5));
+});
+
+// العجلة تكبّر وتصغّر داخل الخريطة
+stage.addEventListener('wheel', (e) => {
+  if (!mapOn()) return;
+  e.preventDefault();
+  hideTip();
+  live('live', 160);
+  const dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1);
+  zoomAt(e.clientX, e.clientY, cam.k * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0022)));
+}, { passive: false });
+stage.addEventListener('dblclick', (e) => {
+  if (!mapOn() || e.target.closest('.stage-top, .zoom')) return;
+  live('quick', 500);
+  zoomAt(e.clientX, e.clientY, cam.k * 1.8);
+});
+
+// السحب يحرّك الخريطة، وإصبعان يكبّران (على الموبايل)
+const touchPts = new Map();
+let pan = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (!mapOn() || e.button > 0 || e.target.closest('.stage-top, .zoom')) return;
+  if (e.pointerType === 'mouse') touchPts.clear();
+  touchPts.set(e.pointerId, [e.clientX, e.clientY]);
+  pan = { moved: touchPts.size > 1, x0: e.clientX, y0: e.clientY };
+});
+stage.addEventListener('pointermove', (e) => {
+  const prev = touchPts.get(e.pointerId);
+  if (!prev || !pan) return;
+  if (!pan.moved && Math.hypot(e.clientX - pan.x0, e.clientY - pan.y0) < 6) return;
+  if (!pan.moved || !stage.hasPointerCapture(e.pointerId)) {
+    // نلتقط المؤشر فقط بعد أن يبدأ السحب، حتى يبقى الضغط العادي على الطاولة اختياراً لها
+    pan.moved = true;
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('panning');
+    hideTip();
+  }
+  if (touchPts.size === 2) {
+    const [a, b] = [...touchPts.values()];
+    const other = a === prev ? b : a;
+    const d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+    const d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+    if (d0 > 10) zoomAt((e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2, cam.k * (d1 / d0));
+  } else {
+    const S = fit.s * cam.k;
+    cam.cx -= (e.clientX - prev[0]) / S;
+    cam.cy -= (e.clientY - prev[1]) / S;
+    applyCam();
+  }
+  touchPts.set(e.pointerId, [e.clientX, e.clientY]);
+});
+const endPan = (e) => {
+  touchPts.delete(e.pointerId);
+  if (!touchPts.size) { stage.classList.remove('panning'); pan = null; }
+};
+addEventListener('pointerup', endPan);
+addEventListener('pointercancel', endPan);
 
 /* ---------- عناصر التحكم ---------- */
 const rail = $('days');
@@ -484,7 +604,7 @@ function paintFoot() {
 }
 
 function paintHint() {
-  const s = state.step === 2 && known() && !state.table ? 'اضغط على طاولة مضيئة لتختارها.' : '';
+  const s = state.step === 2 && known() && !state.table ? 'اضغط على طاولة مضيئة لتختارها، واسحب الخريطة أو كبّرها بالعجلة.' : '';
   const el = $('stageHint');
   if (el.textContent !== s) {
     el.textContent = s;
@@ -632,7 +752,8 @@ function go(step, { scroll = true } = {}) {
   state.step = step;
   state.view = step === 3 ? 'focus' : 'floor';
   if (step === 3) state.floor = tables.get(state.table).floor.id;
-  if (step === 2 && prev === 1) {
+  const enter = step === 2 && prev === 1;
+  if (enter) {
     const t = tables.get(state.table);
     if (t && status(t) === 'free') state.floor = t.floor.id;
     else { state.table = null; state.floor = bestFloor(); }
@@ -646,10 +767,32 @@ function go(step, { scroll = true } = {}) {
     $('views').scrollTop = 0;
   }
   paint();
+  if (enter) { resetCam(); focusTable(tables.get(state.table)); }
+  if (step === 3) focusTable(tables.get(state.table));
   camera();
+  fitViews();
   if (scroll) bringStudio();
   if (step === 3 && wide.matches && !form.elements.name.value) setTimeout(() => form.elements.name.focus({ preventScroll: true }), 500);
 }
+
+// الخطوة كلها تظهر دائماً بدون تمرير داخلي: إن كانت أطول من المساحة المتاحة نصغّرها بنسبة مناسبة
+const viewsBox = $('views');
+const canZoom = CSS.supports('zoom', '0.5');
+if (!canZoom) viewsBox.classList.add('scroll');
+function fitViews() {
+  if (!canZoom) return;
+  const v = views[state.step - 1];
+  v.style.zoom = '';
+  const cs = getComputedStyle(viewsBox);
+  const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const need = viewsBox.scrollHeight - pad;
+  const room = viewsBox.clientHeight - pad - 2;
+  if (need > room + 1) v.style.zoom = Math.max(0.6, room / need).toFixed(3);
+  viewsBox.scrollTop = 0;
+}
+const fitter = new ResizeObserver(() => requestAnimationFrame(fitViews));
+fitter.observe(viewsBox);
+views.forEach((v) => fitter.observe(v));
 
 function bringStudio() {
   const r = studio.getBoundingClientRect();
@@ -663,6 +806,8 @@ function selectTable(id) {
   state.floor = t.floor.id;
   if (state.step === 1) { go(2); return; }
   paint();
+  focusTable(t);
+  live('quick', 600);
   camera();
 }
 
@@ -670,6 +815,7 @@ function enterFloor(id) {
   if (state.step === 1) { state.floor = id; go(2); return; }
   state.floor = id;
   paint();
+  resetCam();
   camera();
 }
 
@@ -913,9 +1059,11 @@ function showTicket(k) {
 </article>
 </div></div>
 <div class="tk-actions">
-  <button type="button" class="btn gold" id="tkSave">احفظ التذكرة كصورة</button>
-  <button type="button" class="btn ghost" id="tkFlipBtn">أين طاولتي؟</button>
-  <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite)}">أرسل الدعوة لضيوفك على واتساب</a>
+  <button type="button" class="btn gold" id="tkSave">${ic('download')}احفظ التذكرة كصورة</button>
+  <div class="tk-row">
+    <button type="button" class="btn ghost" id="tkFlipBtn">${ic('pin')}<span>أين طاولتي؟</span></button>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite)}">${ic('chat')}ادعُ ضيوفك</a>
+  </div>
   <button type="button" class="link" id="tkNew">احجز طاولة أخرى</button>
 </div>`;
   layer.hidden = false;
@@ -924,7 +1072,7 @@ function showTicket(k) {
   const flip = $('tkFlip');
   $('tkFlipBtn').addEventListener('click', (e) => {
     const on = flip.classList.toggle('flipped');
-    e.currentTarget.textContent = on ? 'اعرض رمز QR' : 'أين طاولتي؟';
+    e.currentTarget.querySelector('span').textContent = on ? 'اعرض رمز QR' : 'أين طاولتي؟';
     flip.children[0].setAttribute('aria-hidden', String(on));
     flip.children[1].setAttribute('aria-hidden', String(!on));
   });
@@ -932,7 +1080,22 @@ function showTicket(k) {
   $('tkNew').addEventListener('click', closeTicket);
   $('tkClose').addEventListener('click', closeTicket);
   $('tkClose').focus({ preventScroll: true });
+  fitTicket();
 }
+
+// التذكرة تظهر كاملة في الشاشة، فلا تمرير خلفها ولا داخلها
+function fitTicket() {
+  const card = layer.querySelector('.tk-print');
+  if (!card || !canZoom) return;
+  card.style.zoom = '';
+  const side = innerWidth >= 760;
+  const acts = layer.querySelector('.tk-actions');
+  const room = innerHeight - 48 - (side ? 0 : acts.offsetHeight + 14);
+  const roomW = side ? innerWidth - acts.offsetWidth - 120 : innerWidth - 32;
+  const z = Math.min(1, room / card.offsetHeight, roomW / card.offsetWidth);
+  if (z < 1) card.style.zoom = Math.max(0.45, z).toFixed(3);
+}
+addEventListener('resize', () => { if (!layer.hidden) fitTicket(); });
 
 function hideTicket() {
   layer.hidden = true;
@@ -1244,6 +1407,8 @@ showLast();
 paint();
 camera();
 new ResizeObserver(camera).observe(stage);
+resetCam();
+fitViews();
 addEventListener('resize', paint);
 requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('ready')));
 if (B.ticket) showTicket(B.ticket);

@@ -49,6 +49,9 @@
   <symbol id="i-chair" viewBox="0 0 24 24"><path d="M7.5 12V5.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V12"/><path d="M5.5 12h13v3h-13zM7 15v5.5M17 15v5.5"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z"/><path d="M13.5 7.3l3.2 3.2"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"/><path d="M9 10.5h6M9 13.5h4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/></symbol>
 </defs></svg>
 
@@ -186,6 +189,11 @@
         <div class="seg" id="floors" role="tablist" aria-label="المساحات"></div>
       </div>
       <div class="world"><div class="building" id="building"></div></div>
+      <div class="zoom" id="zoom" role="group" aria-label="تكبير الخريطة">
+        <button type="button" id="zoomIn" aria-label="كبّر"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button type="button" id="zoomOut" aria-label="صغّر"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button type="button" id="zoomFit" aria-label="أعد الخريطة لوضعها"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button>
+      </div>
       <div class="tip" id="tip" hidden></div>
       <div class="stage-foot">
         <p class="stage-hint" id="stageHint" hidden></p>

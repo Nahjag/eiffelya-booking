@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yt89A97wdIRNuCqDixzklhxVdt5M0iWaGKyrvf68T/E='; style-src 'sha256-w/uYxXNrxBNYt6aeY3dYX+kP6Lq8QF96sQte9varQac='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-6izcTBbAea1tema5Ucc/8zbXHXX5ArdC/TuLXlhY/yw='; style-src 'sha256-/M0+U5a9lh96UtG3oycMM63nGVGL2yUrnLNbq64qfjk='; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a2730">
 <meta name="description" content="احجز طاولتك في مطعم إيفيليا بحلب: تجوّل في المطعم واختر مكانك بنفسك، واستلم تذكرة برمز QR.">
@@ -395,7 +395,7 @@ input[type=tel]{text-align:right}
 .error{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:rgba(224,112,92,.14);border:1px solid rgba(224,112,92,.4);color:#ffd3c8;font-weight:600;animation:shake .4s var(--ease)}
 
 /* التذكرة */
-.tk-layer{position:fixed;inset:0;z-index:60;display:grid;justify-items:center;align-content:start;overflow:auto;padding:28px 16px calc(28px + env(safe-area-inset-bottom));background:rgba(4,18,23,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:fade .4s ease}
+.tk-layer{position:fixed;inset:0;z-index:60;display:grid;justify-items:center;align-content:center;gap:14px;overflow:hidden;overscroll-behavior:contain;touch-action:none;padding:24px 16px calc(24px + env(safe-area-inset-bottom));background:rgba(4,18,23,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);animation:fade .4s ease}
 .tk-close{position:fixed;top:14px;left:14px;z-index:2;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);font-size:1.4rem;line-height:1}
 .tk-print{width:min(100%,390px);perspective:1800px;animation:print 1.2s var(--ease) .1s backwards}
 .tk-flip{display:grid;transform-style:preserve-3d;transition:transform 1s var(--ease)}
@@ -424,7 +424,16 @@ input[type=tel]{text-align:right}
 .tk-map .tb:not(.mine){opacity:.4}
 .tk-map .tb:not(.mine) .lamp{opacity:0}
 .tk-map .tb.mine .ring{opacity:1;stroke:#ffd486;stroke-width:2.5;animation:flash 1.6s ease-out infinite}
-.tk-actions{display:grid;gap:10px;width:min(100%,390px);margin-top:20px;animation:fadeUp .6s var(--ease) 1.3s backwards}
+.tk-actions{display:grid;gap:8px;width:min(100%,390px);animation:fadeUp .6s var(--ease) 1.3s backwards}
+.tk-actions .btn{min-height:46px;padding:0 14px;font-size:.92rem}
+.tk-actions .btn .i{width:18px;height:18px}
+.tk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:760px){
+  .tk-layer{grid-auto-flow:column;align-items:center;justify-content:center;gap:44px}
+  .tk-actions{width:280px}
+  .tk-row{grid-template-columns:1fr}
+}
+html:has(body.locked){overflow:hidden}
 .tk-actions .link{justify-self:center}
 
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:70;max-width:min(92vw,420px);padding:12px 18px;border-radius:16px;background:#fbe9e3;color:#6d2313;font-weight:600;box-shadow:0 20px 40px -20px rgba(0,0,0,.7);transform:translateX(-50%);animation:toast .5s var(--spring)}
@@ -444,7 +453,7 @@ input[type=tel]{text-align:right}
 .studio.intro .plate+.plate{transition-delay:.14s}
 
 /* الاستوديو بارتفاع الشاشة: كل خطوة تظهر كاملة بدون تمرير */
-.studio{height:calc(100svh - 56px);min-height:540px;background:radial-gradient(130% 60% at 100% 0%,rgba(31,99,117,.35),transparent 60%),linear-gradient(180deg,#0f3743,#0b2d37)}
+.studio{height:calc(100svh - 56px);min-height:460px;background:radial-gradient(130% 60% at 100% 0%,rgba(31,99,117,.35),transparent 60%),linear-gradient(180deg,#0f3743,#0b2d37)}
 .panel{display:contents}
 .panel-head{order:1;padding:14px 16px 0}
 .panel-head h2{font-size:2rem;line-height:1.2}
@@ -454,7 +463,8 @@ input[type=tel]{text-align:right}
 .st-ic{width:38px;height:38px}
 .st-ic .i{width:18px;height:18px}
 .steps button{gap:3px;font-size:.8rem}
-.views{order:3;flex:1 1 auto;min-height:0;padding:2px 14px 10px;overflow:hidden auto;scrollbar-width:none}
+.views{order:3;flex:1 1 auto;min-height:0;padding:2px 14px 10px;overflow:hidden}
+.views.scroll{overflow:hidden auto}
 .views::-webkit-scrollbar{display:none}
 .panel-foot{order:4;padding:8px 14px calc(8px + env(safe-area-inset-bottom));gap:7px}
 .panel-foot .btn{min-height:48px}
@@ -557,7 +567,20 @@ form{gap:10px}
 /* لوحة التوفر في الخطوة الأولى (الكمبيوتر) */
 .amb{display:none}
 .world{transition:opacity .8s ease,visibility 0s}
-.studio[data-step="1"] :is(.world,.stage-top,.stage-foot,.tip){opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+.studio[data-step="1"] :is(.world,.stage-top,.stage-foot,.tip,.zoom){opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+
+/* التحكم في الخريطة: سحب وتكبير */
+.studio:not([data-step="1"]) .stage{touch-action:none;cursor:grab}
+.stage.panning{cursor:grabbing}
+.stage.panning .tb{pointer-events:none}
+.stage.live .building,.stage.panning .building{transition:none!important}
+.stage.quick .building{transition:transform .5s var(--ease)!important}
+.zoom{position:absolute;z-index:4;left:12px;top:56px;display:grid;gap:4px;padding:4px;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);cursor:default;transition:opacity .5s ease}
+.zoom button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.05);transition:background-color .25s,color .25s,transform .2s var(--ease)}
+.zoom .i{width:18px;height:18px;stroke-width:2}
+.zoom button:hover:not(:disabled){background:var(--brass);color:var(--ink)}
+.zoom button:active:not(:disabled){transform:scale(.9)}
+.zoom button:disabled{opacity:.3;cursor:default}
 
 /* الفوتر */
 .foot{padding:48px clamp(18px,6vw,84px) calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:linear-gradient(180deg,#0b2d37,var(--night) 70%);color:var(--mist);font-size:.92rem}
@@ -583,6 +606,10 @@ form{gap:10px}
   .seg button .i{display:none}
   .stage-top{top:8px}
   .stage-hint{display:none}
+  .studio[data-step="2"] .sum,.studio[data-step="2"] .pick-hint{display:none}
+  .zoom{left:8px;top:50px;gap:3px;padding:3px;border-radius:13px}
+  .zoom button{width:32px;height:32px;border-radius:10px}
+  #zoomFit{display:none}
   .sc-info .chips{flex-wrap:nowrap;overflow:hidden;-webkit-mask:linear-gradient(270deg,#000 80%,transparent);mask:linear-gradient(270deg,#000 80%,transparent)}
   .sel-card{grid-template-columns:56px 1fr;padding:7px;gap:10px}
   .sc-photo{height:64px;border-radius:28px 28px 9px 9px}
@@ -596,7 +623,7 @@ form{gap:10px}
   .bars{height:30px}
 }
 @media (min-width:960px){
-  .studio{display:grid;grid-template-columns:clamp(440px,36vw,580px) 1fr;height:100svh;min-height:600px;scroll-margin-top:0;background:var(--night)}
+  .studio{display:grid;grid-template-columns:clamp(440px,36vw,580px) 1fr;height:100svh;min-height:500px;scroll-margin-top:0;background:var(--night)}
   .panel{display:flex;height:100%;min-height:0;padding-top:62px;border-inline-end:1px solid var(--line);background:radial-gradient(130% 60% at 100% 0%,rgba(31,99,117,.35),transparent 60%),linear-gradient(180deg,#0f3743,#0b2d37)}
   .panel-head{padding:12px clamp(24px,2.6vw,40px) 0}
   .panel-head h2{font-size:clamp(2.2rem,2.7vw,2.9rem);line-height:1.15}
@@ -624,6 +651,8 @@ form{gap:10px}
   #dLive{margin-top:10px}
   .form-row{grid-template-columns:1fr 1fr}
   .stage-top{top:80px}
+  .zoom{left:22px;top:auto;bottom:22px}
+  .zoom button{width:40px;height:40px}
   .seg button{padding:8px 15px;font-size:.9rem}
   .stage-foot{bottom:20px}
   .stage-hint{font-size:.9rem;padding:8px 18px}
@@ -725,6 +754,9 @@ form{gap:10px}
   <symbol id="i-chair" viewBox="0 0 24 24"><path d="M7.5 12V5.5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2V12"/><path d="M5.5 12h13v3h-13zM7 15v5.5M17 15v5.5"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4.5 19.5l1-4.2L15.6 5.2a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z"/><path d="M13.5 7.3l3.2 3.2"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 19.5l1.2-3.6A7.5 7.5 0 1 1 8.6 18.6z"/><path d="M9 10.5h6M9 13.5h4"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/></symbol>
 </defs></svg>
 
@@ -862,6 +894,11 @@ form{gap:10px}
         <div class="seg" id="floors" role="tablist" aria-label="المساحات"></div>
       </div>
       <div class="world"><div class="building" id="building"></div></div>
+      <div class="zoom" id="zoom" role="group" aria-label="تكبير الخريطة">
+        <button type="button" id="zoomIn" aria-label="كبّر"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+        <button type="button" id="zoomOut" aria-label="صغّر"><svg class="i" aria-hidden="true"><use href="#i-minus"/></svg></button>
+        <button type="button" id="zoomFit" aria-label="أعد الخريطة لوضعها"><svg class="i" aria-hidden="true"><use href="#i-fit"/></svg></button>
+      </div>
       <div class="tip" id="tip" hidden></div>
       <div class="stage-foot">
         <p class="stage-hint" id="stageHint" hidden></p>
@@ -1571,31 +1608,63 @@ const spot = (f) => (f.outdoor ? { x: -440, y: 0 } : { x: 0, y: -f.level * 620 }
 const world = building.parentElement;
 let camFloor = null;
 
-function camera() {
-  hideTip();
+// الكاميرا: cam.k تكبير فوق ملاءمة المساحة للمسرح، وcx/cy نقطة النظر بإحداثيات المخطط
+const cam = { k: 1, cx: 180, cy: 260 };
+const K_MAX = 4;
+let fit = { s: 1, W: 0, h: 0, off: 0 };
+
+function measureFit() {
   const W = stage.clientWidth;
   const H = stage.clientHeight;
-  if (!W || !H) return;
+  if (!W || !H) return false;
+  const big = wide.matches;
+  const top = big ? 132 : 48;
+  const bottom = big ? 64 : 28;
+  const h = Math.max(120, H - top - bottom);
+  fit = { s: Math.min((W - 28) / 360, h / 520), W, h, off: (top - bottom) / 2 };
+  return true;
+}
+
+function applyCam() {
+  cam.k = Math.min(K_MAX, Math.max(1, cam.k));
+  const S = fit.s * cam.k;
+  const lim = (v, half, size) => (half * 2 >= size ? size / 2 : Math.min(size - half, Math.max(half, v)));
+  cam.cx = lim(cam.cx, (fit.W - 28) / (2 * S), 360);
+  cam.cy = lim(cam.cy, fit.h / (2 * S), 520);
+  building.style.transform = `translate(0px, ${fit.off}px) scale(${S.toFixed(4)}) translate(${(180 - cam.cx).toFixed(1)}px, ${(260 - cam.cy).toFixed(1)}px)`;
+  building.style.setProperty('--s', S.toFixed(3));
+  $('zoomIn').disabled = cam.k >= K_MAX - 0.01;
+  $('zoomOut').disabled = cam.k <= 1.01;
+}
+
+// العرض الأول لكل مساحة: مكبّر حول الطاولات المتاحة حتى تكون كبيرة وواضحة
+function resetCam() {
+  cam.k = 1; cam.cx = 180; cam.cy = 260;
+  if (!measureFit()) return;
+  cam.k = Math.min(wide.matches ? 1.3 : 2.6, Math.max(1, (fit.W - 24) / 360 / fit.s));
+  const f = floorOf(state.floor);
+  const free = known() ? f.tables.filter((t) => status(t) === 'free') : [];
+  const pts = free.length ? free : f.tables;
+  cam.cx = pts.reduce((n, t) => n + t.x, 0) / pts.length;
+  cam.cy = pts.reduce((n, t) => n + t.y, 0) / pts.length;
+}
+
+function focusTable(t) {
+  if (!t || !measureFit()) return;
+  cam.k = Math.max(cam.k, wide.matches ? 1.7 : 2.6);
+  cam.cx = t.x;
+  cam.cy = t.y;
+}
+
+function camera() {
+  hideTip();
+  if (!measureFit()) return;
   // تبتعد الكاميرا قليلاً أثناء الانتقال ثم تعود، كأنك تنتقل بالمصعد
   if (camFloor && camFloor !== state.floor) {
     play(world, [{ transform: 'scale(1)' }, { transform: 'scale(.88)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 1100, easing: 'cubic-bezier(.45,0,.2,1)' });
   }
   camFloor = state.floor;
-  const big = wide.matches;
-  const top = big ? 150 : 54;
-  const bottom = big ? 72 : 34;
-  const h = Math.max(120, H - top - bottom);
-  let s = Math.min((W - 28) / 360, h / 520);
-  let x = 0;
-  let y = 0;
-  const t = tables.get(state.table);
-  if (state.view === 'focus' && t && t.floor.id === state.floor) {
-    s *= big ? 1.45 : 1.6;
-    x = 180 - t.x;
-    y = 260 - t.y;
-  }
-  building.style.transform = `translate(0px, ${(top - bottom) / 2}px) scale(${s}) translate(${x}px, ${y}px)`;
-  building.style.setProperty('--s', s.toFixed(3));
+  applyCam();
   const a = spot(floorOf(state.floor));
   plates.forEach((p) => {
     const f = floorOf(p.dataset.floor);
@@ -1605,6 +1674,94 @@ function camera() {
     p.classList.toggle('away', f.id !== state.floor);
   });
 }
+
+// تكبير حول نقطة على الشاشة: النقطة التي تحت المؤشر تبقى مكانها
+function zoomAt(x, y, k) {
+  if (!measureFit()) return;
+  const r = stage.getBoundingClientRect();
+  const dx = x - (r.left + fit.W / 2);
+  const dy = y - (r.top + stage.clientHeight / 2 + fit.off);
+  const S = fit.s * cam.k;
+  const px = cam.cx + dx / S;
+  const py = cam.cy + dy / S;
+  cam.k = Math.min(K_MAX, Math.max(1, k));
+  const S2 = fit.s * cam.k;
+  cam.cx = px - dx / S2;
+  cam.cy = py - dy / S2;
+  applyCam();
+}
+let liveTimer;
+function live(cls, ms) {
+  stage.classList.add(cls);
+  clearTimeout(liveTimer);
+  liveTimer = setTimeout(() => stage.classList.remove(cls), ms);
+}
+const mapOn = () => state.step > 1;
+const stageCenter = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2 + fit.off]; };
+
+$('zoom').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  live('quick', 500);
+  if (b.id === 'zoomFit') { resetCam(); applyCam(); return; }
+  zoomAt(...stageCenter(), cam.k * (b.id === 'zoomIn' ? 1.5 : 1 / 1.5));
+});
+
+// العجلة تكبّر وتصغّر داخل الخريطة
+stage.addEventListener('wheel', (e) => {
+  if (!mapOn()) return;
+  e.preventDefault();
+  hideTip();
+  live('live', 160);
+  const dy = e.deltaY * (e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1);
+  zoomAt(e.clientX, e.clientY, cam.k * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0022)));
+}, { passive: false });
+stage.addEventListener('dblclick', (e) => {
+  if (!mapOn() || e.target.closest('.stage-top, .zoom')) return;
+  live('quick', 500);
+  zoomAt(e.clientX, e.clientY, cam.k * 1.8);
+});
+
+// السحب يحرّك الخريطة، وإصبعان يكبّران (على الموبايل)
+const touchPts = new Map();
+let pan = null;
+stage.addEventListener('pointerdown', (e) => {
+  if (!mapOn() || e.button > 0 || e.target.closest('.stage-top, .zoom')) return;
+  if (e.pointerType === 'mouse') touchPts.clear();
+  touchPts.set(e.pointerId, [e.clientX, e.clientY]);
+  pan = { moved: touchPts.size > 1, x0: e.clientX, y0: e.clientY };
+});
+stage.addEventListener('pointermove', (e) => {
+  const prev = touchPts.get(e.pointerId);
+  if (!prev || !pan) return;
+  if (!pan.moved && Math.hypot(e.clientX - pan.x0, e.clientY - pan.y0) < 6) return;
+  if (!pan.moved || !stage.hasPointerCapture(e.pointerId)) {
+    // نلتقط المؤشر فقط بعد أن يبدأ السحب، حتى يبقى الضغط العادي على الطاولة اختياراً لها
+    pan.moved = true;
+    stage.setPointerCapture(e.pointerId);
+    stage.classList.add('panning');
+    hideTip();
+  }
+  if (touchPts.size === 2) {
+    const [a, b] = [...touchPts.values()];
+    const other = a === prev ? b : a;
+    const d0 = Math.hypot(prev[0] - other[0], prev[1] - other[1]);
+    const d1 = Math.hypot(e.clientX - other[0], e.clientY - other[1]);
+    if (d0 > 10) zoomAt((e.clientX + other[0]) / 2, (e.clientY + other[1]) / 2, cam.k * (d1 / d0));
+  } else {
+    const S = fit.s * cam.k;
+    cam.cx -= (e.clientX - prev[0]) / S;
+    cam.cy -= (e.clientY - prev[1]) / S;
+    applyCam();
+  }
+  touchPts.set(e.pointerId, [e.clientX, e.clientY]);
+});
+const endPan = (e) => {
+  touchPts.delete(e.pointerId);
+  if (!touchPts.size) { stage.classList.remove('panning'); pan = null; }
+};
+addEventListener('pointerup', endPan);
+addEventListener('pointercancel', endPan);
 
 /* ---------- عناصر التحكم ---------- */
 const rail = $('days');
@@ -1795,7 +1952,7 @@ function paintFoot() {
 }
 
 function paintHint() {
-  const s = state.step === 2 && known() && !state.table ? 'اضغط على طاولة مضيئة لتختارها.' : '';
+  const s = state.step === 2 && known() && !state.table ? 'اضغط على طاولة مضيئة لتختارها، واسحب الخريطة أو كبّرها بالعجلة.' : '';
   const el = $('stageHint');
   if (el.textContent !== s) {
     el.textContent = s;
@@ -1943,7 +2100,8 @@ function go(step, { scroll = true } = {}) {
   state.step = step;
   state.view = step === 3 ? 'focus' : 'floor';
   if (step === 3) state.floor = tables.get(state.table).floor.id;
-  if (step === 2 && prev === 1) {
+  const enter = step === 2 && prev === 1;
+  if (enter) {
     const t = tables.get(state.table);
     if (t && status(t) === 'free') state.floor = t.floor.id;
     else { state.table = null; state.floor = bestFloor(); }
@@ -1957,10 +2115,32 @@ function go(step, { scroll = true } = {}) {
     $('views').scrollTop = 0;
   }
   paint();
+  if (enter) { resetCam(); focusTable(tables.get(state.table)); }
+  if (step === 3) focusTable(tables.get(state.table));
   camera();
+  fitViews();
   if (scroll) bringStudio();
   if (step === 3 && wide.matches && !form.elements.name.value) setTimeout(() => form.elements.name.focus({ preventScroll: true }), 500);
 }
+
+// الخطوة كلها تظهر دائماً بدون تمرير داخلي: إن كانت أطول من المساحة المتاحة نصغّرها بنسبة مناسبة
+const viewsBox = $('views');
+const canZoom = CSS.supports('zoom', '0.5');
+if (!canZoom) viewsBox.classList.add('scroll');
+function fitViews() {
+  if (!canZoom) return;
+  const v = views[state.step - 1];
+  v.style.zoom = '';
+  const cs = getComputedStyle(viewsBox);
+  const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const need = viewsBox.scrollHeight - pad;
+  const room = viewsBox.clientHeight - pad - 2;
+  if (need > room + 1) v.style.zoom = Math.max(0.6, room / need).toFixed(3);
+  viewsBox.scrollTop = 0;
+}
+const fitter = new ResizeObserver(() => requestAnimationFrame(fitViews));
+fitter.observe(viewsBox);
+views.forEach((v) => fitter.observe(v));
 
 function bringStudio() {
   const r = studio.getBoundingClientRect();
@@ -1974,6 +2154,8 @@ function selectTable(id) {
   state.floor = t.floor.id;
   if (state.step === 1) { go(2); return; }
   paint();
+  focusTable(t);
+  live('quick', 600);
   camera();
 }
 
@@ -1981,6 +2163,7 @@ function enterFloor(id) {
   if (state.step === 1) { state.floor = id; go(2); return; }
   state.floor = id;
   paint();
+  resetCam();
   camera();
 }
 
@@ -2224,9 +2407,11 @@ function showTicket(k) {
 </article>
 </div></div>
 <div class="tk-actions">
-  <button type="button" class="btn gold" id="tkSave">احفظ التذكرة كصورة</button>
-  <button type="button" class="btn ghost" id="tkFlipBtn">أين طاولتي؟</button>
-  <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite)}">أرسل الدعوة لضيوفك على واتساب</a>
+  <button type="button" class="btn gold" id="tkSave">${ic('download')}احفظ التذكرة كصورة</button>
+  <div class="tk-row">
+    <button type="button" class="btn ghost" id="tkFlipBtn">${ic('pin')}<span>أين طاولتي؟</span></button>
+    <a class="btn ghost" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(invite)}">${ic('chat')}ادعُ ضيوفك</a>
+  </div>
   <button type="button" class="link" id="tkNew">احجز طاولة أخرى</button>
 </div>`;
   layer.hidden = false;
@@ -2235,7 +2420,7 @@ function showTicket(k) {
   const flip = $('tkFlip');
   $('tkFlipBtn').addEventListener('click', (e) => {
     const on = flip.classList.toggle('flipped');
-    e.currentTarget.textContent = on ? 'اعرض رمز QR' : 'أين طاولتي؟';
+    e.currentTarget.querySelector('span').textContent = on ? 'اعرض رمز QR' : 'أين طاولتي؟';
     flip.children[0].setAttribute('aria-hidden', String(on));
     flip.children[1].setAttribute('aria-hidden', String(!on));
   });
@@ -2243,7 +2428,22 @@ function showTicket(k) {
   $('tkNew').addEventListener('click', closeTicket);
   $('tkClose').addEventListener('click', closeTicket);
   $('tkClose').focus({ preventScroll: true });
+  fitTicket();
 }
+
+// التذكرة تظهر كاملة في الشاشة، فلا تمرير خلفها ولا داخلها
+function fitTicket() {
+  const card = layer.querySelector('.tk-print');
+  if (!card || !canZoom) return;
+  card.style.zoom = '';
+  const side = innerWidth >= 760;
+  const acts = layer.querySelector('.tk-actions');
+  const room = innerHeight - 48 - (side ? 0 : acts.offsetHeight + 14);
+  const roomW = side ? innerWidth - acts.offsetWidth - 120 : innerWidth - 32;
+  const z = Math.min(1, room / card.offsetHeight, roomW / card.offsetWidth);
+  if (z < 1) card.style.zoom = Math.max(0.45, z).toFixed(3);
+}
+addEventListener('resize', () => { if (!layer.hidden) fitTicket(); });
 
 function hideTicket() {
   layer.hidden = true;
@@ -2555,6 +2755,8 @@ showLast();
 paint();
 camera();
 new ResizeObserver(camera).observe(stage);
+resetCam();
+fitViews();
 addEventListener('resize', paint);
 requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('ready')));
 if (B.ticket) showTicket(B.ticket);
